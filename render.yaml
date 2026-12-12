@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: nutrify
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm --prefix frontend install && npm --prefix frontend run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: secret_key
+        sync: false

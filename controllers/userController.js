@@ -3,6 +3,10 @@ const jwt = require('jsonwebtoken')
 const userModel = require('../models/userSchema')
 const trackModel = require('../models/trackSchema')
 
+function getJwtSecret() {
+  return process.env.secret_key || process.env.SECRET_KEY || process.env.JWT_SECRET
+}
+
 function sanitizeUser(user) {
   if (!user) return null
   return {
@@ -35,6 +39,10 @@ const Register = async (req, res) => {
     const existing = await userModel.findOne({ email: userCred.email })
     if (existing) {
       return res.status(409).send({ message: 'Email already registered' })
+    }
+
+    if (!userCred.role) {
+      userCred.role = 'user'
     }
 
     const hashP = await bcrypt.hash(userCred.password, 10)
@@ -78,9 +86,15 @@ const Login = async (req, res) => {
       return res.status(401).send({ message: 'Incorrect password' })
     }
 
+    const jwtSecret = getJwtSecret()
+    if (!jwtSecret) {
+      console.error('JWT secret is not configured in environment variables')
+      return res.status(500).send({ message: 'Server authentication configuration error' })
+    }
+
     jwt.sign(
       { id: data._id, role: data.role, email: data.email },
-      process.env.secret_key,
+      jwtSecret,
       { expiresIn: '7d' },
       (err, token) => {
         if (err || !token) {
@@ -114,11 +128,24 @@ const GetMe = async (req, res) => {
 
 const UpdateMe = async (req, res) => {
   try {
+    const body = req.body || {}
     const allowedUpdates = {}
-    if (req.body.name !== undefined) allowedUpdates.name = String(req.body.name).trim()
-    if (req.body.age !== undefined) allowedUpdates.age = Number(req.body.age)
-    if (req.body.height !== undefined) allowedUpdates.height = Number(req.body.height)
-    if (req.body.weight !== undefined) allowedUpdates.weight = Number(req.body.weight)
+    if (body.name !== undefined) allowedUpdates.name = String(body.name).trim()
+    if (body.age !== undefined) allowedUpdates.age = Number(body.age)
+    if (body.height !== undefined) {
+      const h = Number(body.height)
+      if (!Number.isFinite(h) || h <= 0) {
+        return res.status(400).send({ message: 'Height must be a positive number' })
+      }
+      allowedUpdates.height = h
+    }
+    if (body.weight !== undefined) {
+      const w = Number(body.weight)
+      if (!Number.isFinite(w) || w <= 0) {
+        return res.status(400).send({ message: 'Weight must be a positive number' })
+      }
+      allowedUpdates.weight = w
+    }
 
     const updated = await userModel
       .findByIdAndUpdate(req.user.id, allowedUpdates, { new: true, runValidators: true })

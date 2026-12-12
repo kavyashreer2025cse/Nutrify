@@ -1,4 +1,4 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL || 'https://nutrify-1-3ows.onrender.com').replace(/\/$/, '')
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
 let unauthorizedHandler = null
 
@@ -52,14 +52,13 @@ export function toBackendDateString(dateInput = new Date()) {
 }
 
 /**
- * Formats YYYY-MM-DD as YYYY-MM-DDT12:00:00 so `new Date(req.params.date)`
- * resolves to the same local calendar day across all timezones.
+ * Formats YYYY-MM-DD cleanly so backend `formatBackendDate` resolves the exact
+ * calendar day without server timezone drift.
  */
 export function toBackendDateQueryParam(dateInput = new Date()) {
-  const ymd = typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)
+  return typeof dateInput === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)
     ? dateInput
     : toInputDateString(dateInput)
-  return `${ymd}T12:00:00`
 }
 
 export function normalizeBackendDateToYmd(dateStr) {
@@ -96,7 +95,7 @@ async function parseResponseBody(response) {
   }
 }
 
-async function rawRequest(path, { method = 'GET', body, token, timeoutMs = 15000 } = {}) {
+async function rawRequest(path, { method = 'GET', body, token, timeoutMs = 30000 } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
 
@@ -125,8 +124,9 @@ async function rawRequest(path, { method = 'GET', body, token, timeoutMs = 15000
       error.code = 'TIMEOUT'
       throw error
     }
+    const targetLabel = API_BASE_URL ? ` at ${API_BASE_URL}` : ''
     const error = new Error(
-      'Unable to connect to the Nutrify backend server at ' + API_BASE_URL + '. Please ensure the backend is running.'
+      `Unable to connect to the Nutrify backend server${targetLabel}. Please ensure the backend is running.`
     )
     error.code = 'NETWORK_ERROR'
     throw error
@@ -149,10 +149,15 @@ async function requestWithFallback(primaryPath, fallbackPath, options = {}) {
   const { response, data } = result
 
   if (response.status === 429) {
-    const msg =
-      typeof data === 'string' && data.trim()
-        ? `${data}. Rate limit allows 5 attempts every 5 minutes.`
-        : 'Too many attempts. Please wait 5 minutes before trying again.'
+    const serverMsg =
+      data && typeof data === 'object' && data.message
+        ? data.message
+        : typeof data === 'string' && data.trim()
+        ? data.trim()
+        : ''
+    const msg = serverMsg
+      ? `${serverMsg} Please wait a few minutes before trying again.`
+      : 'Too many attempts. Please wait 5 minutes before trying again.'
     const err = new Error(msg)
     err.status = 429
     throw err
@@ -212,16 +217,16 @@ async function requestWithFallback(primaryPath, fallbackPath, options = {}) {
 
 export const api = {
   async register(payload) {
-    const data = await requestWithFallback('/register', '/api/users/register', {
+    const data = await requestWithFallback('/api/users/register', '/register', {
       method: 'POST',
       body: payload,
-      timeoutMs: 12000
+      timeoutMs: 30000
     })
     return data
   },
 
   async login(credentials) {
-    const data = await requestWithFallback('/login', '/api/users/login', {
+    const data = await requestWithFallback('/api/users/login', '/login', {
       method: 'POST',
       body: credentials
     })
@@ -246,7 +251,7 @@ export const api = {
   },
 
   async getFoods(token) {
-    const data = await requestWithFallback('/foods', '/api/foods/foods', {
+    const data = await requestWithFallback('/api/foods', '/foods', {
       method: 'GET',
       token
     })
@@ -255,7 +260,7 @@ export const api = {
 
   async searchFoods(name, token) {
     const encoded = encodeURIComponent(name.trim())
-    const data = await requestWithFallback(`/foods/${encoded}`, `/api/foods/foods/${encoded}`, {
+    const data = await requestWithFallback(`/api/foods/search/${encoded}`, `/api/foods/foods/${encoded}`, {
       method: 'GET',
       token
     })
@@ -264,7 +269,7 @@ export const api = {
 
   async addFoodTrack({ userId, foodId, date, quantity }, token) {
     const formattedDate = toBackendDateString(date)
-    return requestWithFallback('/addFoodTrack', '/api/tracks/addFoodTrack', {
+    return requestWithFallback('/api/tracks/addFoodTrack', '/addFoodTrack', {
       method: 'POST',
       token,
       body: {
@@ -277,7 +282,7 @@ export const api = {
   },
 
   async getUserTrackHistory(userId, token) {
-    const data = await requestWithFallback(`/mytrack/${userId}`, `/api/tracks/mytrack/${userId}`, {
+    const data = await requestWithFallback(`/api/tracks/mytrack/${userId}`, `/mytrack/${userId}`, {
       method: 'GET',
       token
     })
@@ -287,8 +292,8 @@ export const api = {
   async getUserTrackByDate(userId, dateInput, token) {
     const dateParam = encodeURIComponent(toBackendDateQueryParam(dateInput))
     const data = await requestWithFallback(
-      `/mytrack/${userId}/${dateParam}`,
       `/api/tracks/mytrack/${userId}/${dateParam}`,
+      `/mytrack/${userId}/${dateParam}`,
       {
         method: 'GET',
         token
@@ -298,7 +303,7 @@ export const api = {
   },
 
   async getMe(token) {
-    const data = await requestWithFallback('/me', '/api/users/me', {
+    const data = await requestWithFallback('/api/users/me', '/me', {
       method: 'GET',
       token
     })
@@ -306,7 +311,7 @@ export const api = {
   },
 
   async updateMe(payload, token) {
-    const data = await requestWithFallback('/me', '/api/users/me', {
+    const data = await requestWithFallback('/api/users/me', '/me', {
       method: 'PUT',
       token,
       body: payload
@@ -315,7 +320,7 @@ export const api = {
   },
 
   async getAllUsers(token) {
-    const data = await requestWithFallback('/users', '/api/users', {
+    const data = await requestWithFallback('/api/users', '/users', {
       method: 'GET',
       token
     })
@@ -323,7 +328,7 @@ export const api = {
   },
 
   async createUser(payload, token) {
-    return requestWithFallback('/users', '/api/users', {
+    return requestWithFallback('/api/users', '/users', {
       method: 'POST',
       token,
       body: payload
@@ -331,7 +336,7 @@ export const api = {
   },
 
   async updateUser(userId, payload, token) {
-    return requestWithFallback(`/users/${userId}`, `/api/users/${userId}`, {
+    return requestWithFallback(`/api/users/${userId}`, `/users/${userId}`, {
       method: 'PUT',
       token,
       body: payload
@@ -339,14 +344,14 @@ export const api = {
   },
 
   async deleteUser(userId, token) {
-    return requestWithFallback(`/users/${userId}`, `/api/users/${userId}`, {
+    return requestWithFallback(`/api/users/${userId}`, `/users/${userId}`, {
       method: 'DELETE',
       token
     })
   },
 
   async addNewDish(dishPayload, token) {
-    return requestWithFallback('/addNewDish', '/api/foods/addNewDish', {
+    return requestWithFallback('/api/foods/addNewDish', '/addNewDish', {
       method: 'POST',
       token,
       body: dishPayload
@@ -354,7 +359,7 @@ export const api = {
   },
 
   async updateDish(foodId, dishPayload, token) {
-    return requestWithFallback(`/foods/${foodId}`, `/api/foods/${foodId}`, {
+    return requestWithFallback(`/api/foods/${foodId}`, `/foods/${foodId}`, {
       method: 'PUT',
       token,
       body: dishPayload
@@ -362,7 +367,7 @@ export const api = {
   },
 
   async deleteDish(foodId, token) {
-    return requestWithFallback(`/foods/${foodId}`, `/api/foods/${foodId}`, {
+    return requestWithFallback(`/api/foods/${foodId}`, `/foods/${foodId}`, {
       method: 'DELETE',
       token
     })
@@ -372,7 +377,7 @@ export const api = {
     const body = { ...payload }
     if (body.date) body.date = toBackendDateString(body.date)
     if (body.quantity !== undefined) body.quantity = Number(body.quantity)
-    return requestWithFallback(`/mytrack/${trackId}`, `/api/tracks/mytrack/${trackId}`, {
+    return requestWithFallback(`/api/tracks/mytrack/${trackId}`, `/mytrack/${trackId}`, {
       method: 'PUT',
       token,
       body
@@ -380,7 +385,7 @@ export const api = {
   },
 
   async deleteFoodTrack(trackId, token) {
-    return requestWithFallback(`/mytrack/${trackId}`, `/api/tracks/mytrack/${trackId}`, {
+    return requestWithFallback(`/api/tracks/mytrack/${trackId}`, `/mytrack/${trackId}`, {
       method: 'DELETE',
       token
     })
