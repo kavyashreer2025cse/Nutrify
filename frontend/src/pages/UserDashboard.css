@@ -1,0 +1,342 @@
+.user-page {
+  padding: 32px 0 64px;
+}
+
+/* WELCOME HERO BANNER */
+.dash-welcome-hero {
+  border-radius: var(--radius-xl);
+  padding: 32px 34px;
+  background:
+    radial-gradient(circle at 85% 25%, rgba(216, 168, 88, 0.2), transparent 48%),
+    linear-gradient(135deg, #21160e 0%, #140e09 55%, #2b0d10 100%);
+  border: 1px solid var(--gold-border-strong);
+  box-shadow: var(--shadow-card);
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.dash-quick-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.mini-kpi-tile {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(10, 7, 5, 0.72);
+  border: 1px solid var(--gold-border);
+}
+
+.mini-kpi-tile span {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.mini-kpi-tile strong {
+  display: block;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  font-size: 1.48rem;
+  color: var(--gold-light);
+  margin-top: 3px;
+}
+
+/* DASHBOARD GRID */
+.dash-main-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.dash-panel {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.calorie-ring-layout {
+  display: grid;
+  grid-template-columns: 185px 1fr;
+  gap: 24px;
+  align-items: center;
+}
+
+.calorie-ring-wrap {
+  position: relative;
+  width: 175px;
+  height: 175px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+.calorie-ring-center {
+  position: absolute;
+  text-align: center;
+}
+
+.calorie-ring-center strong {
+  display: block;
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums;
+  font-size: 1.75rem;
+  line-height: 1.05;
+  color: var(--gold-light);
+}
+
+.calorie-ring-center span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.macro-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.macro-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  margin-bottom: 5px;
+}
+
+.macro-track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.macro-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+
+/* RECIPE OF THE DAY */
+.rotd-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.rotd-media {
+  position: relative;
+  height: 185px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--gold-border);
+  margin-bottom: 14px;
+}
+
+.rotd-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* WEEKLY CHART */
+.weekly-chart-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+  align-items: end;
+  height: 185px;
+  padding-top: 18px;
+}
+
+.weekly-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.weekly-bar-track {
+  width: 100%;
+  max-width: 44px;
+  height: 132px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(216, 168, 88, 0.14);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  position: relative;
+}
+
+.weekly-bar-fill {
+  width: 100%;
+  border-radius: 8px 8px 0 0;
+  background: var(--gold-gradient);
+  box-shadow: 0 0 18px rgba(216, 168, 88, 0.25);
+}
+
+.weekly-bar-val {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.weekly-bar-day {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* ACHIEVEMENTS */
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.achievement-card {
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: rgba(12, 9, 6, 0.7);
+  border: 1px solid rgba(216, 168, 88, 0.14);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.achievement-card.unlocked {
+  border-color: var(--gold-border-strong);
+  background: linear-gradient(135deg, rgba(216, 168, 88, 0.14), rgba(18, 13, 9, 0.92));
+}
+
+.achievement-card.unlocked:hover {
+  transform: translateY(-2px);
+}
+
+/* CATEGORIES & FOOD GRIDS */
+.category-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.filter-pill {
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--gold-border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-pill:hover,
+.filter-pill.active {
+  background: var(--gold-gradient);
+  color: #191109;
+  border-color: transparent;
+}
+
+.foods-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.tracker-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tracker-entry-row {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 8, 5, 0.72);
+  border: 1px solid rgba(216, 168, 88, 0.16);
+}
+
+.tracker-entry-thumb {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--gold-border);
+}
+
+.search-toolbar {
+  display: grid;
+  grid-template-columns: 1.4fr auto auto;
+  gap: 12px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.search-input-wrap {
+  position: relative;
+}
+
+.search-input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--gold-primary);
+  pointer-events: none;
+}
+
+@media (max-width: 1120px) {
+  .foods-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .achievements-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 920px) {
+  .dash-welcome-hero,
+  .dash-main-grid,
+  .calorie-ring-layout,
+  .search-toolbar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 580px) {
+  .foods-grid,
+  .achievements-grid,
+  .dash-quick-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-welcome-hero {
+    padding: 24px 18px;
+  }
+
+  .tracker-entry-row {
+    grid-template-columns: 48px 1fr;
+  }
+}

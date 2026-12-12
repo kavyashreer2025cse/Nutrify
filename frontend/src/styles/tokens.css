@@ -1,0 +1,65 @@
+:root {
+  /* Core Dark Luxury & Warm Espresso Surfaces */
+  --bg-obsidian: #080705;
+  --bg-espresso: #120d09;
+  --bg-surface: #17110c;
+  --bg-card: #1b140e;
+  --bg-card-elevated: #231a12;
+  --bg-input: #110c08;
+  --bg-glass: rgba(14, 10, 7, 0.86);
+
+  /* Warm Heritage Cream Surfaces (Reference 1 contrast sections) */
+  --bg-cream: #f1e5d3;
+  --bg-cream-soft: #e6d5bd;
+  --text-on-cream: #23170f;
+  --text-on-cream-muted: #664e3d;
+
+  /* Champagne & Metallic Gold Palette */
+  --gold-primary: #d8a858;
+  --gold-light: #f2d594;
+  --gold-deep: #a9772a;
+  --gold-gradient: linear-gradient(135deg, #f2d594 0%, #d8a858 52%, #b07d32 100%);
+  --gold-border: rgba(216, 168, 88, 0.25);
+  --gold-border-strong: rgba(216, 168, 88, 0.55);
+  --gold-soft: rgba(216, 168, 88, 0.12);
+
+  /* Royal Crimson Accent (Reference 1 hero CTAs & promo banner) */
+  --crimson: #59161b;
+  --crimson-hover: #731d24;
+  --crimson-gradient: linear-gradient(135deg, #4b1015 0%, #2a0a0d 60%, #1c0b07 100%);
+
+  /* Typography Colors */
+  --text-primary: #fbf6ee;
+  --text-secondary: #cbbda9;
+  --text-muted: #938472;
+
+  /* Semantic Accents */
+  --emerald: #44c085;
+  --emerald-soft: rgba(68, 192, 133, 0.14);
+  --rose: #e3656b;
+  --rose-soft: rgba(227, 101, 107, 0.15);
+  --amber: #e8b04a;
+  --sky: #6db3ea;
+
+  /* Font Families */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-accent: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Radii & Shadows */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 18px 42px rgba(0, 0, 0, 0.45);
+  --shadow-gold: 0 10px 30px rgba(216, 168, 88, 0.16);
+  --shadow-lift: 0 24px 54px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(216, 168, 88, 0.36);
+
+  /* Layout */
+  --container-max: 1280px;
+  --header-height: 76px;
+  --transition-smooth: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
